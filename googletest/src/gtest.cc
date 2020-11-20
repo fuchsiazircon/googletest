@@ -96,6 +96,11 @@
 #  include <sys/time.h>  // NOLINT
 # endif  // GTEST_OS_WINDOWS_MINGW
 
+#elif GTEST_OS_FUCHSIA
+#include <zircon/syscalls.h>
+#define GTEST_HAS_GETTIMEOFDAY_ 1
+#include <sys/time.h>  // NOLINT
+
 #else
 
 // Assume other platforms have gettimeofday().
@@ -825,8 +830,17 @@ std::string UnitTestImpl::CurrentOsStackTraceExceptTop(int skip_count) {
       );  // NOLINT
 }
 
-// Returns the current time in milliseconds.
-TimeInMillis GetTimeInMillis() {
+// Returns the current monotonic time in milliseconds.
+TimeInMillis GetMonotonicTimeInMillis() {
+#if GTEST_OS_FUCHSIA
+  return zx_clock_get_monotonic() / 1000000;
+#else
+# error "Don't know how to get the monotonic time on your system."
+#endif
+}
+
+// Returns the current UTC time as milliseconds since the epoch.
+TimeInMillis GetEpochTimeInMillis() {
 #if GTEST_OS_WINDOWS_MOBILE || defined(__BORLANDC__)
   // Difference between 1970-01-01 and 1601-01-01 in milliseconds.
   // http://analogous.blogspot.com/2005/04/epoch.html
@@ -2666,7 +2680,11 @@ void TestInfo::Run() {
   // Notifies the unit test event listeners that a test is about to start.
   repeater->OnTestStart(*this);
 
-  const TimeInMillis start = internal::GetTimeInMillis();
+  // Record the UTC time the test is started.
+  const TimeInMillis start_timestamp = internal::GetEpochTimeInMillis();
+  // Record the monotonic time so that we can measure time elapsed for the test.
+  // UTC time is not used here as it may jump forwards or backwards.
+  const TimeInMillis start_monotonic = internal::GetMonotonicTimeInMillis();
 
   impl->os_stack_trace_getter()->UponLeavingGTest();
 
@@ -2691,8 +2709,8 @@ void TestInfo::Run() {
         test, &Test::DeleteSelf_, "the test fixture's destructor");
   }
 
-  result_.set_start_timestamp(start);
-  result_.set_elapsed_time(internal::GetTimeInMillis() - start);
+  result_.set_start_timestamp(start_timestamp);
+  result_.set_elapsed_time(internal::GetMonotonicTimeInMillis() - start_monotonic);
 
   // Notifies the unit test event listener that a test has just finished.
   repeater->OnTestEnd(*this);
@@ -2811,11 +2829,12 @@ void TestSuite::Run() {
   internal::HandleExceptionsInMethodIfSupported(
       this, &TestSuite::RunSetUpTestSuite, "SetUpTestSuite()");
 
-  start_timestamp_ = internal::GetTimeInMillis();
+  start_timestamp_ = internal::GetEpochTimeInMillis();
+  TimeInMillis start_monotonic = internal::GetMonotonicTimeInMillis();
   for (int i = 0; i < total_test_count(); i++) {
     GetMutableTestInfo(i)->Run();
   }
-  elapsed_time_ = internal::GetTimeInMillis() - start_timestamp_;
+  elapsed_time_ = internal::GetMonotonicTimeInMillis() - start_monotonic;
 
   impl->os_stack_trace_getter()->UponLeavingGTest();
   internal::HandleExceptionsInMethodIfSupported(
@@ -5282,7 +5301,7 @@ bool UnitTestImpl::RunAllTests() {
 
   TestEventListener* repeater = listeners()->repeater();
 
-  start_timestamp_ = GetTimeInMillis();
+  start_timestamp_ = GetEpochTimeInMillis();
   repeater->OnTestProgramStart(*parent_);
 
   // How many times to repeat the tests?  We don't want to repeat them
@@ -5295,7 +5314,7 @@ bool UnitTestImpl::RunAllTests() {
     // assertions executed before RUN_ALL_TESTS().
     ClearNonAdHocTestResult();
 
-    const TimeInMillis start = GetTimeInMillis();
+    const TimeInMillis start = GetMonotonicTimeInMillis();
 
     // Shuffles test suites and tests if requested.
     if (has_tests_to_run && GTEST_FLAG(shuffle)) {
@@ -5346,7 +5365,7 @@ bool UnitTestImpl::RunAllTests() {
       repeater->OnEnvironmentsTearDownEnd(*parent_);
     }
 
-    elapsed_time_ = GetTimeInMillis() - start;
+    elapsed_time_ = GetMonotonicTimeInMillis() - start;
 
     // Tells the unit test event listener that the tests have just finished.
     repeater->OnTestIterationEnd(*parent_, i);

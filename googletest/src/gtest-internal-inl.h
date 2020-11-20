@@ -103,8 +103,11 @@ const int kMaxRandomSeed = 99999;
 // is specified on the command line.
 GTEST_API_ extern bool g_help_flag;
 
-// Returns the current time in milliseconds.
-GTEST_API_ TimeInMillis GetTimeInMillis();
+// Returns the current monotonic time in milliseconds.
+GTEST_API_ TimeInMillis GetMonotonicTimeInMillis();
+
+// Returns the current UTC time as milliseconds since the epoch.
+GTEST_API_ TimeInMillis GetEpochTimeInMillis();
 
 // Returns true if and only if Google Test should use colors in the output.
 GTEST_API_ bool ShouldUseColor(bool stdout_is_tty);
@@ -129,7 +132,7 @@ GTEST_API_ bool ParseInt32Flag(
 // given --gtest_random_seed flag value.
 inline int GetRandomSeedFromFlag(Int32 random_seed_flag) {
   const unsigned int raw_seed = (random_seed_flag == 0) ?
-      static_cast<unsigned int>(GetTimeInMillis()) :
+      static_cast<unsigned int>(GetEpochTimeInMillis()) :
       static_cast<unsigned int>(random_seed_flag);
 
   // Normalizes the actual seed to range [1, kMaxRandomSeed] such that
