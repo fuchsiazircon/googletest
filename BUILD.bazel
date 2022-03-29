@@ -57,6 +57,11 @@ config_setting(
 )
 
 config_setting(
+    name = "fuchsia",
+    values = {"crosstool_top": "@fuchsia_clang//:toolchain"},
+)
+
+config_setting(
     name = "msvc_compiler",
     flag_values = {
         "@bazel_tools//tools/cpp:compiler": "msvc-cl",
@@ -133,6 +138,13 @@ cc_library(
             "@com_google_absl//absl/types:any",
             "@com_google_absl//absl/types:optional",
             "@com_google_absl//absl/types:variant",
+        ],
+        "//conditions:default": [],
+    }) + select({
+        ":fuchsia": [
+            "@fuchsia_sdk//pkg/fdio",
+            "@fuchsia_sdk//pkg/syslog",
+            "@fuchsia_sdk//pkg/zx",
         ],
         "//conditions:default": [],
     }),
