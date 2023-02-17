@@ -58,7 +58,7 @@ config_setting(
 
 config_setting(
     name = "fuchsia",
-    values = {"crosstool_top": "@fuchsia_clang//:toolchain"},
+    constraint_values = ["@platforms//os:fuchsia"],
 )
 
 config_setting(
