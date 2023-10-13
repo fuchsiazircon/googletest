@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a4e748b9_e06dee5e",
+        "filename": "BUILD.bazel",
+        "patchSetId": 1
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 21961
+      },
+      "writtenOn": "2023-10-13T20:22:57Z",
+      "side": 1,
+      "message": "This is mixing modern Bazel rules_license with legacy Bazel `licenses`. `:notice` does not exist.\n\nYou need to load \u0027license\u0027 from @rules_license and then create a license target, and then reference it in default_applicable_licenses.\n\nSee how it is done in google3/third_party/googletest/BUILD",
+      "range": {
+        "startLine": 34,
+        "startChar": 37,
+        "endLine": 34,
+        "endChar": 43
+      },
+      "revId": "7395e2e6facf248a98b98396cdcdce0af52f1478",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
