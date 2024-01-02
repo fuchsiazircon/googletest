@@ -22,6 +22,30 @@
       },
       "revId": "7395e2e6facf248a98b98396cdcdce0af52f1478",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0021f3c6_e9b83752",
+        "filename": "BUILD.bazel",
+        "patchSetId": 1
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 36718
+      },
+      "writtenOn": "2024-01-02T19:20:54Z",
+      "side": 1,
+      "message": "Acknowledged. I\u0027ll upload a new CL with those changes.",
+      "parentUuid": "a4e748b9_e06dee5e",
+      "range": {
+        "startLine": 34,
+        "startChar": 37,
+        "endLine": 34,
+        "endChar": 43
+      },
+      "revId": "7395e2e6facf248a98b98396cdcdce0af52f1478",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
